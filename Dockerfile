@@ -3,19 +3,21 @@
 # --- STAGE 1: Development & Build ---
 FROM node:26-alpine3.23 AS development
 
+# Install OpenSSL for Prisma client compatibility in Alpine
+RUN apk add --no-cache openssl
+
 WORKDIR /app
 
-# Copy package management files and prisma folder
+# Copy package management files
 COPY package*.json ./
-COPY prisma ./prisma/
 
-# Install dependencies (including devDependencies for build/watch)
+# Install dependencies
 RUN npm install
 
-# Copy source code
+# Copy entire source code (including prisma/ and prisma/schemas/)
 COPY . .
 
-# Environment dummy variable for Prisma Client generation during build
+# Environment dummy variables for Prisma Client generation during build
 ENV DATABASE_URL_WRITE="mysql://root:root@localhost:3306/app_db"
 ENV DATABASE_URL_READ="mysql://root:root@localhost:3306/app_db"
 
@@ -28,20 +30,22 @@ RUN npm run build
 # --- STAGE 2: Production ---
 FROM node:26-alpine3.23 AS production
 
+RUN apk add --no-cache openssl
+
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
 
 WORKDIR /app
 
 COPY package*.json ./
-COPY prisma ./prisma/
 
 # Install production dependencies only
 RUN npm install --only=production
 
-# Copy Prisma Client generated files and build output from development stage
+# Copy source and build artifacts
 COPY --from=development /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=development /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=development /app/prisma ./prisma
 COPY --from=development /app/dist ./dist
 
 EXPOSE 3000

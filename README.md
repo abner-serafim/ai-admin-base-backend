@@ -15,25 +15,25 @@ Backend Starter Kit com NestJS, Fastify, Prisma ORM, Redis, Pino Logger, Vitest 
 ### Ambiente de Desenvolvimento (padrão)
 ```bash
 # Subir serviços em modo desenvolvimento (watch mode)
-docker-compose up -d
+docker compose up -d
 
 # Visualizar logs da API
-docker-compose logs -f api
+docker compose logs -f api
 
 # Parar ambiente dev
-docker-compose down
+docker compose down
 ```
 
 ### Ambiente de Produção
 ```bash
 # Subir serviços em modo produção (imagem multi-stage compilada sem bind-mounts)
-docker-compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml up -d --build
 
 # Visualizar logs da API em produção
-docker-compose -f docker-compose.prod.yml logs -f api
+docker compose -f docker-compose.prod.yml logs -f api
 
 # Parar ambiente de produção
-docker-compose -f docker-compose.prod.yml down
+docker compose -f docker-compose.prod.yml down
 ```
 
 ## Endpoints de Monitoramento

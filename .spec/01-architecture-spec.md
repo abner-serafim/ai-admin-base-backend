@@ -30,10 +30,9 @@ O backend deve residir em um repositório Git próprio (totalmente isolado do fr
  ├── 03-api-contracts.md
  └── 04-prompts-bootstrap.md
 prisma/
- ├── schema.prisma              # Configurações globais (datasource e generators)
- └── schemas/                   # Schemas divididos por contexto/módulo
-      ├── usuarios.prisma
-      └── [modulo].prisma
+ ├── schema/                    # Schemas divididos por contexto/módulo
+      ├── schema.prisma         # Configurações globais (datasource e generator)
+      └── usuarios.prisma       # Entidades de Usuários, Perfis e Permissões
 src/
  ├── config/                    # Validação e parsing de variáveis de ambiente (.env)
  ├── core/                      # Módulos transversais inalteráveis

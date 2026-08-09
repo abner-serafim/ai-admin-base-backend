@@ -22,11 +22,11 @@ async function bootstrap() {
 
   app.useLogger(app.get(Logger));
 
-  await app.register(helmet, {
+  await app.register(helmet as any, {
     contentSecurityPolicy: env.NODE_ENV === 'production',
   });
 
-  await app.register(rateLimit, {
+  await app.register(rateLimit as any, {
     max: 100,
     timeWindow: '1 minute',
   });

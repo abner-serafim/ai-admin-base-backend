@@ -24,12 +24,12 @@ Quando o usuário solicitar a execução de um comando no terminal (ex: criaçã
 Como o ambiente de desenvolvimento é prioritariamente containerizado, execute os comandos através do Docker Compose:
 
 * **Desenvolvimento (padrão):**
-  * Subir serviços em dev: `docker-compose up -d`
-  * Rodar migrations: `docker-compose exec api npx prisma migrate dev`
-  * Rodar testes: `docker-compose exec api npm run test`
+  * Subir serviços em dev: `docker compose up -d`
+  * Rodar migrations: `docker compose exec api npx prisma migrate dev`
+  * Rodar testes: `docker compose exec api npm run test`
 
 * **Produção:**
-  * Subir serviços em produção: `docker-compose -f docker-compose.prod.yml up -d --build`
+  * Subir serviços em produção: `docker compose -f docker-compose.prod.yml up -d --build`
 
 ### B. Execução Alternativa (Ambiente Local)
 Se a execução precisar ocorrer diretamente na máquina do hospedeiro:
@@ -38,8 +38,8 @@ Se a execução precisar ocorrer diretamente na máquina do hospedeiro:
 
 ## 4. Gestão de Banco de Dados e Prisma
 - **Nunca altere o banco de dados diretamente via SQL.** 
-- Todas as alterações de estrutura de tabelas devem ser feitas modificando os arquivos `.prisma` dentro da pasta `prisma/schemas/`.
-- Após alterar o schema, gere a migration executando: `docker-compose exec api npx prisma migrate dev --name <nome-da-migracao>`.
+- Todas as alterações de estrutura de tabelas devem ser feitas modificando os arquivos `.prisma` dentro da pasta `prisma/schema/`.
+- Após alterar o schema, gere a migration executando: `docker compose exec api npx prisma migrate dev --name <nome-da-migracao>`.
 
 ## 5. Regra de Ouro para Documentação Viva (Automanutenção)
 
