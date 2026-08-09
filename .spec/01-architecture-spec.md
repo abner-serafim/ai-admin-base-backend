@@ -9,11 +9,11 @@ Este documento define as especificações arquiteturais obrigatórias para a con
 
 | Componente | Tecnologia Escolhida | Justificativa |
 | :--- | :--- | :--- |
-| **Runtime & Linguagem** | Node.js (TypeScript) | Tipagem estrita para guia de IA e ecossistema robusto. |
+| **Runtime & Linguagem** | Node.js 26 (TypeScript) em Alpine 3.23 | Tipagem estrita, performance e imagem minimalista de container. |
 | **Framework Web** | NestJS + FastifyAdapter | Estrutura opinativa rígida com a velocidade do Fastify. |
 | **ORM** | Prisma ORM (`prismaSchemaFolder`) | Suporte nativo a múltiplos arquivos `.prisma` por módulo. |
-| **Banco de Dados Relacional** | MySQL 8.x / 9.x | Banco de produção padronizado com InnoDB e suporte a JSON. |
-| **Cache & Sessão/RBAC** | Redis | Leitura sub-milissegunda de permissões e suporte a rate-limit. |
+| **Banco de Dados Relacional** | MySQL 9.7 (Engine InnoDB) | Banco de produção padronizado com InnoDB e suporte a JSON. |
+| **Cache & Sessão/RBAC** | Redis 8.10 | Leitura sub-milissegunda de permissões e suporte a rate-limit. |
 | **Runner de Testes** | Vitest | Execução ultrarrápida, suporte nativo a ESM/TypeScript. |
 | **Segurança & Hasher** | Argon2id + Helmet + Rate-Limit | Proteção estrita OWASP contra força bruta e DoS. |
 
@@ -123,4 +123,3 @@ A aplicação nasce pronta para escalar horizontalmente:
 
 4. **Sanitização Automática (Data Redaction):**
    - O logger deve mascarar automaticamente campos sensíveis no payload e headers: `senha`, `password`, `token`, `authorization`, `creditCard`.
-

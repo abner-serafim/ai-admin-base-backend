@@ -1,12 +1,6 @@
-# 📦 ÍNDICE DE MÓDULOS DE DOMÍNIO
+# Módulos de Domínio (`src/modules/`)
 
-Consulte o arquivo do módulo específico para entender suas rotas, Use Cases, DTOs e regras antes de alterar o código.
+Este diretório contém os módulos de negócio da aplicação.
 
----
-
-## 📑 MÓDULOS REGISTRADOS
-
-- **Auth:** `docs/modules/auth.md` (Autenticação, geração de JWT e inicialização de sessão no Redis)
-- **Usuários:** `docs/modules/usuario.md` (Gestão de usuários, perfis, vínculos e soft delete)
-
-*(Instrução para IA: Ao criar um módulo novo, você deve criar o arquivo `docs/modules/[nome-do-modulo].md` e registrar o link aqui neste índice).*
+## Módulos Mapeados
+- [health](file:///home/links/dev/admin/base/docs/modules/health.md): Módulo de verificação de saúde da infraestrutura.

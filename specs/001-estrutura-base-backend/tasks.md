@@ -16,9 +16,9 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Initialize NestJS project with Fastify adapter dependencies in `package.json`
-- [ ] T002 Configure TypeScript and build scripts in `tsconfig.json` and `package.json`
-- [ ] T003 [P] Configure Vitest test runner setup in `vitest.config.ts`
+- [x] T001 Initialize NestJS project with Fastify adapter dependencies in `package.json`
+- [x] T002 Configure TypeScript and build scripts in `tsconfig.json` and `package.json`
+- [x] T003 [P] Configure Vitest test runner setup in `vitest.config.ts`
 
 ---
 
@@ -28,15 +28,15 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 Setup environment configuration schema and validation in `src/config/env.config.ts`
-- [ ] T005 [P] Setup Prisma ORM global configuration and folder structure in `prisma/schema.prisma`
-- [ ] T006 [P] Create base schema model for users and roles in `prisma/schemas/usuarios.prisma`
-- [ ] T007 Implement Prisma Database Core module with Read/Write connection pooling in `src/core/database/prisma.service.ts` and `src/core/database/database.module.ts`
-- [ ] T008 [P] Implement Redis Core module and client service in `src/core/redis/redis.service.ts` and `src/core/redis/redis.module.ts`
-- [ ] T009 Implement Pino structured logger with sensitive data redaction and `X-Request-ID` propagation in `src/core/logger/logger.module.ts`
-- [ ] T010 Implement Global Exception Filter adhering to RFC 7807 (Problem Details) in `src/core/interceptors/http-exception.filter.ts`
-- [ ] T011 Implement Global Response Interceptor adhering to JSON Envelope Pattern in `src/core/interceptors/transform.interceptor.ts`
-- [ ] T012 Configure Fastify security headers via `@fastify/helmet` and rate limiting via `@fastify/rate-limit` with Redis in `src/main.ts`
+- [x] T004 Setup environment configuration schema and validation in `src/config/env.config.ts`
+- [x] T005 [P] Setup Prisma ORM global configuration and folder structure in `prisma/schema.prisma`
+- [x] T006 [P] Create base schema model for users and roles in `prisma/schemas/usuarios.prisma`
+- [x] T007 Implement Prisma Database Core module with Read/Write connection pooling in `src/core/database/prisma.service.ts` and `src/core/database/database.module.ts`
+- [x] T008 [P] Implement Redis Core module and client service in `src/core/redis/redis.service.ts` and `src/core/redis/redis.module.ts`
+- [x] T009 Implement Pino structured logger with sensitive data redaction and `X-Request-ID` propagation in `src/core/logger/logger.module.ts`
+- [x] T010 Implement Global Exception Filter adhering to RFC 7807 (Problem Details) in `src/core/interceptors/http-exception.filter.ts`
+- [x] T011 Implement Global Response Interceptor adhering to JSON Envelope Pattern in `src/core/interceptors/transform.interceptor.ts`
+- [x] T012 Configure Fastify security headers via `@fastify/helmet` and rate limiting via `@fastify/rate-limit` with Redis in `src/main.ts`
 
 **Checkpoint**: Foundation ready - core infrastructure and modules complete.
 
@@ -50,10 +50,10 @@
 
 ### Implementation for User Story 1
 
-- [ ] T013 [P] [US1] Create Health Check Use Case to test DB and Redis connectivity in `src/modules/health/use-cases/check-health.use-case.ts`
-- [ ] T014 [US1] Create Health Controller exposing `GET /health` in `src/modules/health/controllers/health.controller.ts`
-- [ ] T015 [US1] Register Health Module in main application module in `src/modules/health/health.module.ts` and `src/app.module.ts`
-- [ ] T016 [P] [US1] Create unit tests for CheckHealthUseCase in `src/modules/health/use-cases/check-health.use-case.spec.ts`
+- [x] T013 [P] [US1] Create Health Check Use Case to test DB and Redis connectivity in `src/modules/health/use-cases/check-health.use-case.ts`
+- [x] T014 [US1] Create Health Controller exposing `GET /health` in `src/modules/health/controllers/health.controller.ts`
+- [x] T015 [US1] Register Health Module in main application module in `src/modules/health/health.module.ts` and `src/app.module.ts`
+- [x] T016 [P] [US1] Create unit tests for CheckHealthUseCase in `src/modules/health/use-cases/check-health.use-case.spec.ts`
 
 **Checkpoint**: User Story 1 (MVP) is fully functional and testable independently.
 
@@ -67,9 +67,9 @@
 
 ### Implementation for User Story 2
 
-- [ ] T017 [US2] Enhance `http-exception.filter.ts` to map validation errors into RFC 7807 `details` array in `src/core/interceptors/http-exception.filter.ts`
-- [ ] T018 [US2] Create unit tests for Exception Filter and Envelope Interceptor in `src/core/interceptors/http-exception.filter.spec.ts`
-- [ ] T019 [P] [US2] Create E2E integration test for error handling and correlation header in `test/e2e/error-handling.e2e-spec.ts`
+- [x] T017 [US2] Enhance `http-exception.filter.ts` to map validation errors into RFC 7807 `details` array in `src/core/interceptors/http-exception.filter.ts`
+- [x] T018 [US2] Create unit tests for Exception Filter and Envelope Interceptor in `src/core/interceptors/http-exception.filter.spec.ts`
+- [x] T019 [P] [US2] Create E2E integration test for error handling and correlation header in `test/e2e/error-handling.e2e-spec.ts`
 
 **Checkpoint**: User Stories 1 and 2 are fully functional and testable.
 
@@ -83,10 +83,10 @@
 
 ### Implementation for User Story 3
 
-- [ ] T020 [US3] Configure strict global `ValidationPipe` (`whitelist: true`, `forbidNonWhitelisted: true`) in `src/main.ts`
-- [ ] T021 [P] [US3] Implement Argon2id Hasher service in `src/core/security/hasher.service.ts`
-- [ ] T022 [P] [US3] Implement RBAC Redis Guard (`SISMEMBER user:{userId}:permissions`) and `@Permissions` decorator in `src/core/security/rbac.guard.ts` and `src/core/security/permissions.decorator.ts`
-- [ ] T023 [P] [US3] Create E2E integration test for payload validation and rate limit in `test/e2e/security-validation.e2e-spec.ts`
+- [x] T020 [US3] Configure strict global `ValidationPipe` (`whitelist: true`, `forbidNonWhitelisted: true`) in `src/main.ts`
+- [x] T021 [P] [US3] Implement Argon2id Hasher service in `src/core/security/hasher.service.ts`
+- [x] T022 [P] [US3] Implement RBAC Redis Guard (`SISMEMBER user:{userId}:permissions`) and `@Permissions` decorator in `src/core/security/rbac.guard.ts` and `src/core/security/permissions.decorator.ts`
+- [x] T023 [P] [US3] Create E2E integration test for payload validation and rate limit in `test/e2e/security-validation.e2e-spec.ts`
 
 **Checkpoint**: All user stories functional and protected.
 
@@ -96,8 +96,8 @@
 
 **Purpose**: Documentação, validação e finalização
 
-- [ ] T024 [P] Update module documentation in `docs/core/index.md` and `docs/modules/index.md` per `AGENTS.md` rules
-- [ ] T025 Execute end-to-end quickstart validation guide in `specs/001-estrutura-base-backend/quickstart.md`
+- [x] T024 [P] Update module documentation in `docs/core/index.md` and `docs/modules/index.md` per `AGENTS.md` rules
+- [x] T025 Execute end-to-end quickstart validation guide in `specs/001-estrutura-base-backend/quickstart.md`
 
 ---
 

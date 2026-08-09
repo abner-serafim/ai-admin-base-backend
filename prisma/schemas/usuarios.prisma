@@ -1,0 +1,57 @@
+model Usuario {
+  id          Int             @id @default(autoincrement())
+  nome        String          @db.VarChar(150)
+  email       String          @unique @db.VarChar(150)
+  login       String          @unique @db.VarChar(50)
+  senha       String          @db.VarChar(255)
+  
+  // Controle de Estado
+  inativo     Boolean         @default(false)
+  
+  // Auditoria e Rastreabilidade
+  criadoPor   Int?            @map("criado_por")
+  criadoEm    DateTime        @default(now()) @map("criado_em")
+  editadoPor  Int?            @map("editado_por")
+  editadoEm   DateTime?       @updatedAt @map("editado_em")
+  deletadoPor Int?            @map("deletado_por")
+  deletadoEm  DateTime?       @map("deletado_em")
+
+  // Relacionamentos
+  perfis      UsuarioPerfil[]
+
+  @@map("usuarios")
+  @@index([login])
+  @@index([deletadoEm])
+}
+
+model Perfil {
+  id          Int             @id @default(autoincrement())
+  nome        String          @db.VarChar(50)
+  perfilPaiId Int?            @map("perfil_pai_id")
+  
+  // Permissões em JSON
+  permissoes  Json
+  
+  criadoPor   Int?            @map("criado_por")
+  criadoEm    DateTime        @default(now()) @map("criado_em")
+  editadoPor  Int?            @map("editado_por")
+  editadoEm   DateTime?       @updatedAt @map("editado_em")
+  deletadoPor Int?            @map("deletado_por")
+  deletadoEm  DateTime?       @map("deletado_em")
+
+  usuarios    UsuarioPerfil[]
+
+  @@map("perfis")
+  @@index([deletadoEm])
+}
+
+model UsuarioPerfil {
+  usuarioId Int     @map("usuario_id")
+  perfilId  Int     @map("perfil_id")
+  
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  perfil    Perfil  @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, perfilId])
+  @@map("usuario_perfil")
+}

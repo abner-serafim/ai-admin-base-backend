@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+coverage/
+.git/
+.env
+.env.*
+!.env.example
+*.log
+specs/
+.specify/
+.agents/
+docs/
