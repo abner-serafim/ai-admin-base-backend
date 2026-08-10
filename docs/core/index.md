@@ -8,6 +8,7 @@ O diretório `src/core/` contém a infraestrutura transversal inalterável da ap
 - [logger](file:///home/links/dev/admin/base/src/core/logger): Pino Logger estruturado em JSON com sanitização de campos sensíveis e propagação do `X-Request-ID`.
 - [interceptors](file:///home/links/dev/admin/base/src/core/interceptors): Interceptor de Envelope JSON para respostas de sucesso e Filtro de Exceção RFC 7807 para erros.
 - [security](file:///home/links/dev/admin/base/src/core/security): Service de Hashing Argon2id e RbacGuard para autorização via Redis.
+- [admin-engine](file:///home/links/dev/admin/base/docs/core/admin-engine.md): Engine Genérico Metadata-Driven para CRUDs dinâmicos com Zod e Prisma.
 
 ## Infraestrutura Containerizada
 - **Node.js 26 (Alpine 3.23)**
