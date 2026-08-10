@@ -12,7 +12,7 @@ Backend Starter Kit opinativo e modular de altíssima produtividade construído 
 | **Framework Web** | NestJS + FastifyAdapter | Arquitetura sólida com o desempenho do Fastify |
 | **ORM** | Prisma ORM (`prismaSchemaFolder`) | Suporte a múltiplos arquivos `.prisma` organizados |
 | **Banco Relacional** | MySQL 9.7 (Engine InnoDB) | Persistência relacional com suporte a JSON e índices |
-| **Cache & RBAC** | Redis 8.10 | Checagem de permissões sub-milissegunda (`SISMEMBER`) |
+| **Cache & RBAC** | Redis 8.10 | Checagem de permissões e retenção de filtros em sub-milissegundos |
 | **Engine Dinâmico** | Admin Engine + Zod | Criação de CRUDs automáticos a partir de metadados |
 | **Segurança** | Argon2id + JWT Stateless | Criptografia OWASP e tokens de acesso/refresh |
 | **Runner de Testes** | Vitest | Execução ultrarrápida de suítes de testes |
@@ -57,36 +57,11 @@ O módulo de autenticação gerencia os tokens JWT e registra o histórico de co
 | `POST` | `/api/v1/auth/refresh_token` | Renova o Access Token utilizando o Refresh Token ativo | Não |
 | `POST` | `/api/v1/auth/logout` | Revoga a sessão atual em `usuario_sessoes` e limpa as permissões no Redis | **Sim** |
 
-### Exemplo de Login (`POST /api/v1/auth/login`):
-```json
-// Payload
-{
-  "login": "admin",
-  "senha": "admin"
-}
-
-// Resposta (Envelope Pattern)
-{
-  "success": true,
-  "statusCode": 200,
-  "message": "Login realizado com sucesso",
-  "data": {
-    "accessToken": "eyJhbGciOiJIUzI1Ni...",
-    "refreshToken": "d9f8e7d6c5b4a3...",
-    "usuario": {
-      "id": 1,
-      "nome": "Admin",
-      "email": "admin@admin.com"
-    }
-  }
-}
-```
-
 ---
 
 ## 🧩 Metadata-Driven Admin Engine (`/api/v1/admin/:resource`)
 
-O **Admin Engine** elimina a necessidade de escrever Controllers, Use Cases e DTOs repetitivos para tabelas de administração. Toda entidade cadastrada no `AdminRegistryService` tem seus endpoints de CRUD e validações Zod disponibilizados automaticamente em `/api/v1/admin/:resource`.
+O **Admin Engine** elimina a necessidade de escrever Controllers, Use Cases e DTOs repetitivos para tabelas de administração. Toda entidade cadastrada no `AdminRegistryService` tem seus endpoints de CRUD, validações Zod e gerenciamento de filtros por sessão disponibilizados automaticamente.
 
 Todas as rotas do Admin Engine são **protegidas por padrão** e exigem:
 1. Cabeçalho `Authorization: Bearer <accessToken>`
@@ -97,7 +72,10 @@ Todas as rotas do Admin Engine são **protegidas por padrão** e exigem:
 | Método | Rota | Descrição | Permissão RBAC Requerida |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/admin/:resource/schema` | Retorna o schema e metadados de colunas para o Frontend | `:resource:view` |
-| `GET` | `/api/v1/admin/:resource` | Listagem com paginação, ordenação e filtros por coluna | `:resource:list` |
+| `GET` | `/api/v1/admin/:resource?session=XYZ` | Listagem com suporte a retenção/merge de filtros salvos no Redis | `:resource:list` |
+| `POST` | `/api/v1/admin/:resource/session` | Salva/atualiza filtros e ordenação via JSON body na sessão do Redis | `:resource:list` |
+| `GET` | `/api/v1/admin/:resource/session?session=XYZ` | Obtém o JSON contendo os filtros salvos na sessão do Redis | `:resource:list` |
+| `DELETE` | `/api/v1/admin/:resource/session?session=XYZ` | Remove a sessão de filtros do Redis, resetando a listagem | `:resource:list` |
 | `GET` | `/api/v1/admin/:resource/:id` | Visualização de detalhes de um registro por ID | `:resource:view` |
 | `POST` | `/api/v1/admin/:resource` | Criação com validação estrita dinâmica Zod | `:resource:create` |
 | `PATCH` | `/api/v1/admin/:resource/:id` | Edição parcial com validação dinâmica Zod | `:resource:update` |
@@ -105,24 +83,43 @@ Todas as rotas do Admin Engine são **protegidas por padrão** e exigem:
 
 ---
 
-## 🔍 Exemplos de Uso do Admin Engine
+## 🔍 Gerenciamento de Filtros e Estado por Sessão (`session`)
 
-### 1. Listagem Paginada com Ordenação e Filtros por Coluna
-`GET /api/v1/admin/usuarios?page=1&limit=10&sortBy=nome&sortOrder=asc&filter[inativo]=false&search=Admin`
+O Admin Engine suporta retenção automática de filtros e ordenação por **sessão no Redis**, eliminando a necessidade de repetições gigantescas de query strings na URL.
 
-### 2. Criação de Usuário com Sincronização de Perfis (N:N)
-Ao enviar o campo `perfis: [1, 2]`, o engine persiste o usuário e sincroniza automaticamente a tabela de junção `usuario_perfil` e as permissões no Redis em tempo real.
+### 🔑 Isolamento Estrito de Chaves no Redis
+As sessões são armazenadas sob a chave duplamente escopada `admin:session:{resource}:{sessionId}` (com TTL de 24 horas). Isso garante que, mesmo se o frontend reutilizar o mesmo ID de sessão entre telas diferentes (ex: `usuarios` e `perfis`), os filtros de uma tabela **nunca** irão poluir a outra.
 
-`POST /api/v1/admin/usuarios`
+### 1. Retenção Automática de Filtros na Listagem (`GET /api/v1/admin/:resource?session=XYZ`)
+- **Primeira Chamada (Definindo Filtros):**
+  `GET /api/v1/admin/usuarios?session=minha-sessao-123&filter[inativo]=false&sortBy=nome`
+  O backend filtra os dados e armazena o estado no Redis.
+- **Chamadas Seguintes (Sem Repetir Parâmetros):**
+  `GET /api/v1/admin/usuarios?session=minha-sessao-123`
+  O backend recupera automaticamente os filtros salvos no Redis (`inativo=false`, `sortBy=nome`) e retorna os resultados filtrados.
+
+### 2. Definindo Filtros Complexos via Corpo JSON (`POST /api/v1/admin/:resource/session`)
+Para evitar estouro de tamanho de URL quando a tabela possui dezenas de filtros avançados:
+
+`POST /api/v1/admin/usuarios/session`
 ```json
 {
-  "nome": "João Silva",
-  "login": "joao",
-  "email": "joao@empresa.com",
-  "senha": "senhaSegura123",
-  "perfis": [1]
+  "session": "minha-sessao-123",
+  "page": 1,
+  "limit": 10,
+  "sortBy": "nome",
+  "sortOrder": "asc",
+  "search": "Admin",
+  "filter": {
+    "inativo": false
+  }
 }
 ```
+Em seguida, o frontend pode simplesmente invocar `GET /api/v1/admin/usuarios?session=minha-sessao-123` para obter os dados filtrados.
+
+### 3. Resetando a Sessão de Filtros (`DELETE /api/v1/admin/:resource/session?session=XYZ`)
+`DELETE /api/v1/admin/usuarios/session?session=minha-sessao-123`
+Remove a chave do Redis e restaura as consultas da tabela para o estado padrão sem filtros.
 
 ---
 
@@ -152,7 +149,7 @@ Em seguida, registre no `AdminModule`:
 ```typescript
 this.registry.register(ProdutoAdminMetadata);
 ```
-Pronto! Todos os endpoints de CRUD e validações passarão a funcionar em `/api/v1/admin/produtos`.
+Pronto! Todos os endpoints de CRUD, validações Zod e filtros por sessão passarão a funcionar em `/api/v1/admin/produtos`.
 
 ---
 
