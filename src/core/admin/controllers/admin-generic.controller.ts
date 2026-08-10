@@ -21,6 +21,9 @@ import { AdminCreateUseCase } from '../use-cases/admin-create.use-case';
 import { AdminUpdateUseCase } from '../use-cases/admin-update.use-case';
 import { AdminDeleteUseCase } from '../use-cases/admin-delete.use-case';
 import { AdminSchemaUseCase } from '../use-cases/admin-schema.use-case';
+import { AdminSessionSaveUseCase } from '../use-cases/admin-session-save.use-case';
+import { AdminSessionGetUseCase } from '../use-cases/admin-session-get.use-case';
+import { AdminSessionDeleteUseCase } from '../use-cases/admin-session-delete.use-case';
 import { AdminQueryParams } from '../interfaces/admin-entity.interface';
 import { RbacGuard } from '@core/security/rbac.guard';
 import { JwtAuthGuard } from '@core/security/jwt-auth.guard';
@@ -37,6 +40,9 @@ export class AdminGenericController {
     private readonly updateUseCase: AdminUpdateUseCase,
     private readonly deleteUseCase: AdminDeleteUseCase,
     private readonly schemaUseCase: AdminSchemaUseCase,
+    private readonly sessionSaveUseCase: AdminSessionSaveUseCase,
+    private readonly sessionGetUseCase: AdminSessionGetUseCase,
+    private readonly sessionDeleteUseCase: AdminSessionDeleteUseCase,
     private readonly redisService: RedisService,
   ) {}
 
@@ -68,6 +74,49 @@ export class AdminGenericController {
     };
   }
 
+  @Post(':resource/session')
+  @HttpCode(HttpStatus.OK)
+  async saveSession(
+    @Param('resource') resource: string,
+    @Body() body: Record<string, any>,
+    @Req() req: FastifyRequest,
+  ) {
+    await this.checkPermission(req, resource, 'list');
+    const data = await this.sessionSaveUseCase.execute(resource, body as any);
+    return {
+      message: 'Filtros da sessão salvos com sucesso',
+      data,
+    };
+  }
+
+  @Get(':resource/session')
+  async getSession(
+    @Param('resource') resource: string,
+    @Query('session') session: string,
+    @Req() req: FastifyRequest,
+  ) {
+    await this.checkPermission(req, resource, 'list');
+    const data = await this.sessionGetUseCase.execute(resource, session);
+    return {
+      message: 'Estado da sessão obtido com sucesso',
+      data,
+    };
+  }
+
+  @Delete(':resource/session')
+  async deleteSession(
+    @Param('resource') resource: string,
+    @Query('session') session: string,
+    @Req() req: FastifyRequest,
+  ) {
+    await this.checkPermission(req, resource, 'list');
+    const data = await this.sessionDeleteUseCase.execute(resource, session);
+    return {
+      message: 'Sessão de filtros removida com sucesso',
+      data,
+    };
+  }
+
   @Get(':resource')
   async list(
     @Param('resource') resource: string,
@@ -77,12 +126,13 @@ export class AdminGenericController {
     await this.checkPermission(req, resource, 'list');
 
     const params: AdminQueryParams = {
-      page: query.page ? Number(query.page) : 1,
-      limit: query.limit ? Number(query.limit) : 10,
+      page: query.page ? Number(query.page) : undefined,
+      limit: query.limit ? Number(query.limit) : undefined,
       sortBy: query.sortBy,
       sortOrder: query.sortOrder as 'asc' | 'desc',
       search: query.search,
       filter: query.filter || this.extractFiltersFromQuery(query),
+      session: query.session,
     };
 
     const result = await this.listUseCase.execute(resource, params);
@@ -156,7 +206,7 @@ export class AdminGenericController {
 
   private extractFiltersFromQuery(query: Record<string, any>): Record<string, any> {
     const filters: Record<string, any> = {};
-    const excludedKeys = new Set(['page', 'limit', 'sortBy', 'sortOrder', 'search', 'filter']);
+    const excludedKeys = new Set(['page', 'limit', 'sortBy', 'sortOrder', 'search', 'filter', 'session']);
 
     for (const [key, val] of Object.entries(query)) {
       if (key.startsWith('filter[')) {

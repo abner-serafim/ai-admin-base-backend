@@ -50,4 +50,5 @@ export interface AdminQueryParams {
   sortOrder?: 'asc' | 'desc';
   search?: string;
   filter?: Record<string, any>;
+  session?: string;
 }

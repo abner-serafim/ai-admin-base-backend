@@ -6,12 +6,16 @@ import { HasherService } from '@core/security/hasher.service';
 import { JwtAuthGuard } from '@core/security/jwt-auth.guard';
 import { AdminRegistryService } from './registry/admin-registry.service';
 import { GenericAdminRepository } from './repositories/generic-admin.repository';
+import { AdminSessionService } from './services/admin-session.service';
 import { AdminListUseCase } from './use-cases/admin-list.use-case';
 import { AdminFindOneUseCase } from './use-cases/admin-find-one.use-case';
 import { AdminCreateUseCase } from './use-cases/admin-create.use-case';
 import { AdminUpdateUseCase } from './use-cases/admin-update.use-case';
 import { AdminDeleteUseCase } from './use-cases/admin-delete.use-case';
 import { AdminSchemaUseCase } from './use-cases/admin-schema.use-case';
+import { AdminSessionSaveUseCase } from './use-cases/admin-session-save.use-case';
+import { AdminSessionGetUseCase } from './use-cases/admin-session-get.use-case';
+import { AdminSessionDeleteUseCase } from './use-cases/admin-session-delete.use-case';
 import { AdminGenericController } from './controllers/admin-generic.controller';
 import { CategoriaAdminMetadata } from '@modules/categorias/categoria.metadata';
 import { UsuarioAdminMetadata } from '@modules/usuarios/usuario.metadata';
@@ -33,22 +37,30 @@ import { env } from '@config/env.config';
     JwtAuthGuard,
     AdminRegistryService,
     GenericAdminRepository,
+    AdminSessionService,
     AdminListUseCase,
     AdminFindOneUseCase,
     AdminCreateUseCase,
     AdminUpdateUseCase,
     AdminDeleteUseCase,
     AdminSchemaUseCase,
+    AdminSessionSaveUseCase,
+    AdminSessionGetUseCase,
+    AdminSessionDeleteUseCase,
   ],
   exports: [
     AdminRegistryService,
     GenericAdminRepository,
+    AdminSessionService,
     AdminListUseCase,
     AdminFindOneUseCase,
     AdminCreateUseCase,
     AdminUpdateUseCase,
     AdminDeleteUseCase,
     AdminSchemaUseCase,
+    AdminSessionSaveUseCase,
+    AdminSessionGetUseCase,
+    AdminSessionDeleteUseCase,
   ],
 })
 export class AdminModule implements OnModuleInit {
