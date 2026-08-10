@@ -3,12 +3,14 @@
 ## Localização no Código: `src/modules/auth/`
 
 ### Descrição
-Responsável pela autenticação de usuários, emissão de tokens JWT e carregamento/invalidação das permissões no Redis.
+Responsável pela autenticação de usuários via Argon2id, emissão de tokens JWT (Access & Refresh), controle e auditoria de sessões ativas na tabela `usuario_sessoes`, e sincronização em tempo real das permissões no Redis (`user:{id}:permissions`).
 
 ### Endpoints Principais
-- `POST /api/v1/auth/login`: Autentica credenciais, retorna JWT e popula as chaves de permissão do usuário no Redis.
-- `POST /api/v1/auth/refresh`: Renova o token de acesso.
+- `POST /api/v1/auth/login`: Autentica credenciais, retorna JWT, cria registro em `usuario_sessoes` com IP e User-Agent e popula permissões no Redis.
+- `POST /api/v1/auth/refresh_token`: Renova os tokens para sessões ativas.
+- `POST /api/v1/auth/logout`: Revoga a sessão ativa em `usuario_sessoes` e limpa as permissões no Redis.
 
 ### Módulos/Recursos Relacionados
 - Core Security (`docs/core/security.md`)
+- Core Admin Engine (`docs/core/admin-engine.md`)
 - Módulo de Usuários (`docs/modules/usuario.md`)
