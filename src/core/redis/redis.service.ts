@@ -46,4 +46,25 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       return false;
     }
   }
+
+  async setPermissions(userId: number | string, permissions: string[]): Promise<void> {
+    try {
+      const key = `user:${userId}:permissions`;
+      await this.client.del(key);
+      if (permissions && permissions.length > 0) {
+        await this.client.sadd(key, ...permissions);
+      }
+    } catch (error) {
+      // Resilience fallback
+    }
+  }
+
+  async clearPermissions(userId: number | string): Promise<void> {
+    try {
+      const key = `user:${userId}:permissions`;
+      await this.client.del(key);
+    } catch (error) {
+      // Resilience fallback
+    }
+  }
 }

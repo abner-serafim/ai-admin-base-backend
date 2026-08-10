@@ -11,6 +11,7 @@ import {
   HttpCode,
   HttpStatus,
   UseGuards,
+  ForbiddenException,
 } from '@nestjs/common';
 import { FastifyRequest } from 'fastify';
 import { AdminRegistryService } from '../registry/admin-registry.service';
@@ -22,10 +23,11 @@ import { AdminDeleteUseCase } from '../use-cases/admin-delete.use-case';
 import { AdminSchemaUseCase } from '../use-cases/admin-schema.use-case';
 import { AdminQueryParams } from '../interfaces/admin-entity.interface';
 import { RbacGuard } from '@core/security/rbac.guard';
+import { JwtAuthGuard } from '@core/security/jwt-auth.guard';
 import { RedisService } from '@core/redis/redis.service';
 
 @Controller('admin')
-@UseGuards(RbacGuard)
+@UseGuards(JwtAuthGuard, RbacGuard)
 export class AdminGenericController {
   constructor(
     private readonly registry: AdminRegistryService,
@@ -40,7 +42,9 @@ export class AdminGenericController {
 
   private async checkPermission(request: FastifyRequest, resource: string, action: string) {
     const user = (request as any).user;
-    if (!user) return; // If unauthenticated / public route in dev, bypass or let RbacGuard handle
+    if (!user || (!user.userId && !user.sub)) {
+      throw new ForbiddenException('Acesso negado: Usuário não autenticado');
+    }
 
     const userId = user.userId || user.sub;
     const entity = this.registry.getEntity(resource);
@@ -48,7 +52,7 @@ export class AdminGenericController {
 
     const hasPerm = await this.redisService.hasPermission(userId, requiredPermission);
     if (!hasPerm) {
-      throw new (require('@nestjs/common').ForbiddenException)(
+      throw new ForbiddenException(
         `Acesso negado: Permissão insuficiente (${requiredPermission})`,
       );
     }

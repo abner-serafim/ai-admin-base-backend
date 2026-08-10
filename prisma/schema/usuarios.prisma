@@ -1,23 +1,24 @@
 model Usuario {
-  id          Int             @id @default(autoincrement())
-  nome        String          @db.VarChar(150)
-  email       String          @unique @db.VarChar(150)
-  login       String          @unique @db.VarChar(50)
-  senha       String          @db.VarChar(255)
+  id          Int              @id @default(autoincrement())
+  nome        String           @db.VarChar(150)
+  email       String           @unique @db.VarChar(150)
+  login       String           @unique @db.VarChar(50)
+  senha       String           @db.VarChar(255)
   
   // Controle de Estado
-  inativo     Boolean         @default(false)
+  inativo     Boolean          @default(false)
   
   // Auditoria e Rastreabilidade
-  criadoPor   Int?            @map("criado_por")
-  criadoEm    DateTime        @default(now()) @map("criado_em")
-  editadoPor  Int?            @map("editado_por")
-  editadoEm   DateTime?       @updatedAt @map("editado_em")
-  deletadoPor Int?            @map("deletado_por")
-  deletadoEm  DateTime?       @map("deletado_em")
+  criadoPor   Int?             @map("criado_por")
+  criadoEm    DateTime         @default(now()) @map("criado_em")
+  editadoPor  Int?             @map("editado_por")
+  editadoEm   DateTime?        @updatedAt @map("editado_em")
+  deletadoPor Int?             @map("deletado_por")
+  deletadoEm  DateTime?        @map("deletado_em")
 
   // Relacionamentos
   perfis      UsuarioPerfil[]
+  sessoes     UsuarioSession[]
 
   @@map("usuarios")
   @@index([login])
@@ -25,19 +26,19 @@ model Usuario {
 }
 
 model Perfil {
-  id          Int             @id @default(autoincrement())
-  nome        String          @db.VarChar(50)
-  perfilPaiId Int?            @map("perfil_pai_id")
+  id          Int              @id @default(autoincrement())
+  nome        String           @db.VarChar(50)
+  perfilPaiId Int?             @map("perfil_pai_id")
   
   // Permissões em JSON
   permissoes  Json
   
-  criadoPor   Int?            @map("criado_por")
-  criadoEm    DateTime        @default(now()) @map("criado_em")
-  editadoPor  Int?            @map("editado_por")
-  editadoEm   DateTime?       @updatedAt @map("editado_em")
-  deletadoPor Int?            @map("deletado_por")
-  deletadoEm  DateTime?       @map("deletado_em")
+  criadoPor   Int?             @map("criado_por")
+  criadoEm    DateTime         @default(now()) @map("criado_em")
+  editadoPor  Int?             @map("editado_por")
+  editadoEm   DateTime?        @updatedAt @map("editado_em")
+  deletadoPor Int?             @map("deletado_por")
+  deletadoEm  DateTime?        @map("deletado_em")
 
   usuarios    UsuarioPerfil[]
 
@@ -54,4 +55,21 @@ model UsuarioPerfil {
 
   @@id([usuarioId, perfilId])
   @@map("usuario_perfil")
+}
+
+model UsuarioSession {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int      @map("usuario_id")
+  tokenHash String   @map("token_hash") @db.VarChar(255)
+  ip        String?  @db.VarChar(45)
+  userAgent String?  @map("user_agent") @db.VarChar(255)
+  loginEm   DateTime @default(now()) @map("login_em")
+  expiraEm  DateTime @map("expira_em")
+  ativo     Boolean  @default(true)
+
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("usuario_sessoes")
+  @@index([usuarioId])
+  @@index([tokenHash])
 }

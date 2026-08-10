@@ -1,0 +1,78 @@
+import { AdminEntityDefinition } from '@core/admin/interfaces/admin-entity.interface';
+import { z } from 'zod';
+
+export const UsuarioAdminMetadata: AdminEntityDefinition = {
+  resource: 'usuarios',
+  modelName: 'usuario',
+  title: 'Gestão de Usuários',
+  permissionPrefix: 'USUARIO',
+  deleteMode: 'soft',
+  fields: [
+    {
+      name: 'id',
+      label: 'ID',
+      type: 'number',
+      primaryKey: true,
+      readOnly: true,
+      sortable: true,
+      filterable: true,
+    },
+    {
+      name: 'nome',
+      label: 'Nome Completo',
+      type: 'string',
+      required: true,
+      sortable: true,
+      searchable: true,
+      filterable: true,
+    },
+    {
+      name: 'login',
+      label: 'Login de Acesso',
+      type: 'string',
+      required: true,
+      sortable: true,
+      searchable: true,
+      filterable: true,
+    },
+    {
+      name: 'email',
+      label: 'E-mail',
+      type: 'string',
+      required: true,
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      zodValidation: z.string().email('Formato de e-mail inválido'),
+    },
+    {
+      name: 'senha',
+      label: 'Senha de Acesso',
+      type: 'string',
+      required: true,
+      hiddenInList: true,
+    },
+    {
+      name: 'perfis',
+      label: 'Perfis de Acesso',
+      type: 'select',
+      required: false,
+      sortable: false,
+      filterable: false,
+    },
+    {
+      name: 'inativo',
+      label: 'Status Inativo',
+      type: 'boolean',
+      required: false,
+      filterable: true,
+    },
+    {
+      name: 'criadoEm',
+      label: 'Data de Criação',
+      type: 'date',
+      readOnly: true,
+      sortable: true,
+    },
+  ],
+};
