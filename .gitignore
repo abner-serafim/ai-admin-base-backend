@@ -1,4 +1,4 @@
-# node.js
+# Node.js & Monorepo
 node_modules/
 dist/
 build/
@@ -7,6 +7,9 @@ coverage/
 .env
 .env.*
 !.env.example
+.turbo/
+.next/
+out/
 
 # OS
 .DS_Store

@@ -7,23 +7,18 @@ import {
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { ApiSuccessResponse, PaginationMeta } from '@shared/contracts';
 
-export interface ResponseEnvelope<T> {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: T;
-  meta: Record<string, any>;
-}
+export type ResponseEnvelope<T> = ApiSuccessResponse<T>;
 
 @Injectable()
 export class TransformInterceptor<T>
-  implements NestInterceptor<T, ResponseEnvelope<T>>
+  implements NestInterceptor<T, ApiSuccessResponse<T>>
 {
   intercept(
     context: ExecutionContext,
     next: CallHandler,
-  ): Observable<ResponseEnvelope<T>> {
+  ): Observable<ApiSuccessResponse<T>> {
     const ctx = context.switchToHttp();
     const response = ctx.getResponse<FastifyReply>();
     const request = ctx.getRequest<FastifyRequest>();
@@ -37,7 +32,7 @@ export class TransformInterceptor<T>
       map((res) => {
         let data = res;
         let message = 'Operação realizada com sucesso';
-        let meta: Record<string, any> = {
+        let meta: PaginationMeta = {
           timestamp: new Date().toISOString(),
         };
 

@@ -6,6 +6,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { ApiErrorResponse } from '@shared/contracts';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -17,7 +18,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let errorTitle = 'Internal Server Error';
     let message = 'An unexpected internal error occurred';
-    let details: any[] | null = null;
+    let details: Array<{ field: string; issue: string }> | undefined = undefined;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -52,7 +53,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       response.header('x-request-id', requestId);
     }
 
-    const errorResponse = {
+    const errorResponse: ApiErrorResponse = {
       success: false,
       statusCode: status,
       error: errorTitle,
