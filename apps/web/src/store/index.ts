@@ -1,15 +1,18 @@
 import { configureStore, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { AuthUserPayload } from '@shared/contracts';
 
 interface UiState {
   sidebarOpen: boolean;
   drawerOpen: boolean;
   activeEntity: string | null;
+  user: AuthUserPayload | null;
 }
 
 const initialState: UiState = {
   sidebarOpen: true,
   drawerOpen: false,
   activeEntity: null,
+  user: null,
 };
 
 const uiSlice = createSlice({
@@ -31,10 +34,20 @@ const uiSlice = createSlice({
     setActiveEntity: (state, action: PayloadAction<string | null>) => {
       state.activeEntity = action.payload;
     },
+    setUser: (state, action: PayloadAction<AuthUserPayload | null>) => {
+      state.user = action.payload;
+    },
   },
 });
 
-export const { toggleSidebar, setSidebarOpen, toggleDrawer, setDrawerOpen, setActiveEntity } = uiSlice.actions;
+export const {
+  toggleSidebar,
+  setSidebarOpen,
+  toggleDrawer,
+  setDrawerOpen,
+  setActiveEntity,
+  setUser,
+} = uiSlice.actions;
 
 export const store = configureStore({
   reducer: {

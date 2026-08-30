@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const BACKEND_INTERNAL_URL = process.env.BACKEND_INTERNAL_URL || 'http://localhost:3000/api/v1';
+const BACKEND_INTERNAL_URL = process.env.BACKEND_INTERNAL_URL || 'http://localhost:3001/api/v1';
 
 async function handler(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const resolvedParams = await params;
@@ -22,19 +22,49 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
       ? await request.text() 
       : undefined;
 
-    const response = await fetch(targetUrl, {
+    const backendRes = await fetch(targetUrl, {
       method: request.method,
       headers,
       body,
     });
 
-    const data = await response.text();
-    return new NextResponse(data, {
-      status: response.status,
+    const dataText = await backendRes.text();
+    let jsonBody: any = null;
+    try {
+      jsonBody = JSON.parse(dataText);
+    } catch {
+      // not JSON
+    }
+
+    const response = new NextResponse(dataText, {
+      status: backendRes.status,
       headers: {
-        'content-type': response.headers.get('content-type') || 'application/json',
+        'content-type': backendRes.headers.get('content-type') || 'application/json',
       },
     });
+
+    // Handle Authentication Cookies on Login / Logout
+    if (path === 'auth/login' && backendRes.ok && jsonBody?.data?.accessToken) {
+      response.cookies.set('session_token', jsonBody.data.accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24, // 1 day
+      });
+    }
+
+    if (path === 'auth/logout') {
+      response.cookies.set('session_token', '', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 0,
+      });
+    }
+
+    return response;
   } catch (error: any) {
     return NextResponse.json(
       {

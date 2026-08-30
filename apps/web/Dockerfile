@@ -9,6 +9,7 @@ COPY packages/contracts ./packages/contracts
 COPY apps/web ./apps/web
 RUN pnpm install --frozen-lockfile || pnpm install
 RUN pnpm --filter @shared/contracts build
+RUN mkdir -p apps/web/public
 RUN pnpm --filter @apps/web build
 
 FROM base AS runner

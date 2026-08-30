@@ -1,5 +1,6 @@
 # apps/api/Dockerfile
 FROM node:24-alpine AS base
+RUN apk add --no-cache openssl libc6-compat
 RUN corepack enable pnpm
 
 FROM base AS builder
@@ -9,6 +10,7 @@ COPY packages/contracts ./packages/contracts
 COPY apps/api ./apps/api
 RUN pnpm install --frozen-lockfile || pnpm install
 RUN pnpm --filter @shared/contracts build
+RUN pnpm --filter @apps/api exec prisma generate
 RUN pnpm --filter @apps/api build
 
 FROM base AS runner

@@ -21,6 +21,8 @@ services:
       - "3001:3000"
     environment:
       - DATABASE_URL=mysql://${DB_USER:-root}:${DB_PASSWORD:-root}@mysql:3306/${DB_NAME:-enterprise_db}
+      - DATABASE_URL_WRITE=mysql://${DB_USER:-root}:${DB_PASSWORD:-root}@mysql:3306/${DB_NAME:-enterprise_db}
+      - DATABASE_URL_READ=mysql://${DB_USER:-root}:${DB_PASSWORD:-root}@mysql:3306/${DB_NAME:-enterprise_db}
       - REDIS_HOST=redis
       - NODE_ENV=production
     depends_on:
@@ -35,7 +37,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - BACKEND_INTERNAL_URL=http://api:3000/api/v1
+      - BACKEND_INTERNAL_URL=http://api:3000
       - NODE_ENV=production
     depends_on:
       - api
