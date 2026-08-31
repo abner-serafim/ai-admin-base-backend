@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const BACKEND_INTERNAL_URL = process.env.BACKEND_INTERNAL_URL || 'http://localhost:3001/api/v1';
+const BACKEND_INTERNAL_URL =
+  process.env.INTERNAL_API_URL ||
+  process.env.BACKEND_INTERNAL_URL ||
+  'http://api:3000';
 
 async function handler(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const resolvedParams = await params;

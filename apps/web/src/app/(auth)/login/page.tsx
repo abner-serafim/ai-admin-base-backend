@@ -3,6 +3,7 @@
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { LoginCredentialsSchema } from '@shared/contracts';
+import { AuthService } from '@/services/auth/auth.service';
 import { Lock, User, AlertCircle, ArrowRight, ShieldCheck } from 'lucide-react';
 
 function LoginForm() {
@@ -36,27 +37,13 @@ function LoginForm() {
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/proxy/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ login, senha }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        setErrorMsg(data.message || 'Credenciais inválidas. Verifique os dados informados.');
-        setIsLoading(false);
-        return;
-      }
+      await AuthService.login({ login, senha });
 
       // Successful login
       router.push(redirectTarget);
       router.refresh();
     } catch (err: any) {
-      setErrorMsg('Falha de conexão com o servidor. Tente novamente mais tarde.');
+      setErrorMsg(err.message || 'Falha de autenticação. Verifique os dados informados.');
       setIsLoading(false);
     }
   };

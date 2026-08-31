@@ -51,7 +51,7 @@ services:
       target: development
     command: pnpm --filter @apps/api start:dev
     ports:
-      - "3000:3000"
+      - "3001:3000"
     environment:
       - NODE_ENV=development
       - DATABASE_URL=mysql://root:root@mysql:3306/enterprise_db
@@ -73,11 +73,11 @@ services:
       target: development
     command: pnpm --filter @apps/web dev
     ports:
-      - "3001:3000"
+      - "3000:3000"
     environment:
       - NODE_ENV=development
-      - INTERNAL_API_URL=http://api:3000/api/v1
-      - NEXT_PUBLIC_APP_URL=http://localhost:3001
+      - INTERNAL_API_URL=http://api:3001/api/v1
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
     volumes:
       - .:/app
       - /app/node_modules
@@ -119,7 +119,7 @@ services:
       dockerfile: ./apps/api/Dockerfile
       target: runner
     ports:
-      - "3000:3000"
+      - "3001:3000"
     env_file:
       - ./apps/api/.env.production
     depends_on:
@@ -133,7 +133,7 @@ services:
       dockerfile: ./apps/web/Dockerfile
       target: runner
     ports:
-      - "80:3000"
+      - "3000:3000"
     env_file:
       - ./apps/web/.env.production
     depends_on:
@@ -158,10 +158,10 @@ volumes:
 
 ```env
 # URL interna acessível apenas pelo Node.js do Next.js (Docker network ou localhost)
-INTERNAL_API_URL=http://api:3000/api/v1
+INTERNAL_API_URL=http://api:3001/api/v1
 
 # URL pública da aplicação (usada para redirecionamentos e assets)
-NEXT_PUBLIC_APP_URL=http://localhost:3001
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 # Configurações de Sessão e Cookies
 AUTH_COOKIE_NAME=auth_token

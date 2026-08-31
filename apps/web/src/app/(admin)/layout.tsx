@@ -2,8 +2,9 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, LogOut, Users, Settings, Home } from 'lucide-react';
+import { ShieldCheck, LogOut, Users } from 'lucide-react';
 import Link from 'next/link';
+import { AuthService } from '@/services/auth/auth.service';
 
 export default function AdminLayout({
   children,
@@ -14,7 +15,7 @@ export default function AdminLayout({
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/proxy/auth/logout', { method: 'POST' });
+      await AuthService.logout();
     } catch {
       // ignore
     }

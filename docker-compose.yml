@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   mysql:
     image: mysql:8.0
@@ -7,7 +9,7 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mysql_dev_data:/var/lib/mysql
 
   redis:
     image: redis:7-alpine
@@ -18,13 +20,22 @@ services:
     build:
       context: .
       dockerfile: ./apps/api/Dockerfile
+      target: development
+    command: pnpm --filter @apps/api start:dev
     ports:
       - "3001:3000"
     environment:
+      - NODE_ENV=development
       - DATABASE_URL=mysql://root:root@mysql:3306/enterprise_db
       - DATABASE_URL_WRITE=mysql://root:root@mysql:3306/enterprise_db
       - DATABASE_URL_READ=mysql://root:root@mysql:3306/enterprise_db
       - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/api/node_modules
+      - /app/apps/api/dist
     depends_on:
       - mysql
       - redis
@@ -33,12 +44,21 @@ services:
     build:
       context: .
       dockerfile: ./apps/web/Dockerfile
+      target: development
+    command: pnpm --filter @apps/web dev
     ports:
       - "3000:3000"
     environment:
-      - BACKEND_INTERNAL_URL=http://api:3000
+      - NODE_ENV=development
+      - INTERNAL_API_URL=http://api:3000
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/web/node_modules
+      - /app/apps/web/.next
     depends_on:
       - api
 
 volumes:
-  mysql_data:
+  mysql_dev_data:
