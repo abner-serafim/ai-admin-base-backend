@@ -1,24 +1,22 @@
 'use client';
 
-import React, { use, useState } from 'react';
+import React, { use } from 'react';
+import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { EntityMeta } from '@shared/contracts';
 import { AdminService } from '@/services/admin/admin.service';
 import { DynamicDataTable } from '@/components/admin/dynamic-data-table';
-import { DynamicForm } from '@/components/admin/dynamic-form';
 import { Plus, Database, AlertCircle } from 'lucide-react';
 
-export default function DynamicEntityAdminPage({
+export default function DynamicEntityListPage({
   params,
 }: {
   params: Promise<{ entity: string }>;
 }) {
   const { entity } = use(params);
   const queryClient = useQueryClient();
-  const [editingRecord, setEditingRecord] = useState<any | null>(null);
-  const [showForm, setShowForm] = useState<boolean>(false);
 
-  // Fetch Entity Metadata via Clean Service
+  // Fetch Entity Metadata
   const {
     data: meta,
     isLoading: isMetaLoading,
@@ -28,32 +26,14 @@ export default function DynamicEntityAdminPage({
     queryFn: () => AdminService.getMetadata(entity),
   });
 
-  // Fetch Entity Records via Clean Service
+  // Fetch Entity Records
   const { data: recordsData, isLoading: isRecordsLoading } = useQuery({
     queryKey: ['admin-records', entity],
     queryFn: () => AdminService.listRecords<any>(entity),
     enabled: !!meta,
   });
 
-  // Save / Update Mutation via Clean Service
-  const saveMutation = useMutation({
-    mutationFn: async (formData: Record<string, any>) => {
-      const isEdit = !!editingRecord;
-      const primaryKey = meta?.primaryKey || 'id';
-
-      if (isEdit) {
-        return AdminService.updateRecord(entity, editingRecord[primaryKey], formData);
-      }
-      return AdminService.createRecord(entity, formData);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-records', entity] });
-      setShowForm(false);
-      setEditingRecord(null);
-    },
-  });
-
-  // Delete Mutation via Clean Service
+  // Delete Mutation
   const deleteMutation = useMutation({
     mutationFn: async (record: any) => {
       const primaryKey = meta?.primaryKey || 'id';
@@ -100,49 +80,24 @@ export default function DynamicEntityAdminPage({
             Gerenciamento administrativo do modelo <code>{meta.modelName}</code>
           </p>
         </div>
-        {!showForm && (
-          <button
-            onClick={() => {
-              setEditingRecord(null);
-              setShowForm(true);
-            }}
-            className="inline-flex items-center space-x-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 shadow-sm shadow-indigo-600/30 transition cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Novo Registro</span>
-          </button>
-        )}
+
+        <Link
+          href={`/admin/${entity}/new`}
+          className="inline-flex items-center space-x-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 shadow-sm shadow-indigo-600/30 transition cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Novo Registro</span>
+        </Link>
       </div>
 
-      {showForm ? (
-        <DynamicForm
-          meta={meta}
-          initialData={editingRecord}
-          isLoading={saveMutation.isPending}
-          onSubmit={async (data) => {
-            await saveMutation.mutateAsync(data);
-          }}
-          onCancel={() => {
-            setShowForm(false);
-            setEditingRecord(null);
-          }}
-        />
-      ) : (
-        <DynamicDataTable
-          meta={meta}
-          data={records}
-          isLoading={isRecordsLoading}
-          onEdit={(record) => {
-            setEditingRecord(record);
-            setShowForm(true);
-          }}
-          onDelete={(record) => {
-            if (confirm('Deseja realmente excluir este registro?')) {
-              deleteMutation.mutate(record);
-            }
-          }}
-        />
-      )}
+      <DynamicDataTable
+        meta={meta}
+        data={records}
+        isLoading={isRecordsLoading}
+        onDelete={(record) => {
+          deleteMutation.mutate(record);
+        }}
+      />
     </div>
   );
 }

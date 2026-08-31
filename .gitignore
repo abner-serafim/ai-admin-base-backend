@@ -1,20 +1,27 @@
-# Node.js & Monorepo
+# Dependências e caches de pacotes
 node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+
+# Builds e artefatos de saída
 dist/
-build/
-coverage/
-*.log
-.env
-.env.*
-!.env.example
-.turbo/
 .next/
 out/
+build/
+coverage/
+*.tsbuildinfo
 
-# OS
+# Turbo e caches de ferramentas
+.turbo/
+
+# Arquivos de ambiente
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# OS & IDE
 .DS_Store
 Thumbs.db
-
-# IDE
 .vscode/
 .idea/

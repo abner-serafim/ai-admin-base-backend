@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { UiComponentType, RelationConfig } from '@shared/contracts';
 
 export type AdminFieldType =
   | 'string'
@@ -7,6 +8,7 @@ export type AdminFieldType =
   | 'date'
   | 'enum'
   | 'select'
+  | 'array'
   | 'json'
   | 'upload';
 
@@ -21,15 +23,21 @@ export interface AdminFieldMetadata {
   name: string;
   label: string;
   type: AdminFieldType;
+  uiComponent?: UiComponentType;
   primaryKey?: boolean;
   required?: boolean;
   sortable?: boolean;
   filterable?: boolean;
   filterOperator?: FilterOperator;
   searchable?: boolean;
+  listable?: boolean;
+  viewable?: boolean;
+  creatable?: boolean;
+  editable?: boolean;
   hiddenInList?: boolean;
   hiddenInForm?: boolean;
   readOnly?: boolean;
+  relation?: RelationConfig;
   enumOptions?: EnumOption[];
   zodValidation?: z.ZodTypeAny;
 }
