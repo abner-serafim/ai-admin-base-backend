@@ -17,7 +17,6 @@ import { AdminSessionSaveUseCase } from './use-cases/admin-session-save.use-case
 import { AdminSessionGetUseCase } from './use-cases/admin-session-get.use-case';
 import { AdminSessionDeleteUseCase } from './use-cases/admin-session-delete.use-case';
 import { AdminGenericController } from './controllers/admin-generic.controller';
-import { CategoriaAdminMetadata } from '@modules/categorias/categoria.metadata';
 import { UsuarioAdminMetadata } from '@modules/usuarios/usuario.metadata';
 import { PerfilAdminMetadata } from '@modules/perfis/perfil.metadata';
 import { env } from '@config/env.config';
@@ -67,7 +66,6 @@ export class AdminModule implements OnModuleInit {
   constructor(private readonly registry: AdminRegistryService) {}
 
   onModuleInit() {
-    this.registry.register(CategoriaAdminMetadata);
     this.registry.register(UsuarioAdminMetadata);
     this.registry.register(PerfilAdminMetadata);
   }

@@ -6,12 +6,18 @@ Este documento contém regras rígidas de execução para agentes de IA autônom
 
 ---
 
-## 1. Topologia Monorepo & Workspaces
+## 1. Regra de Preservação de Arquivos de Terceiros
+- **⚠️ NUNCA ALTERE O ARQUIVO `apps/web/AGENTS.md`:** Este arquivo é o guia oficial de referência do framework Next.js e deve ser mantido 100% intacto.
+- Todas as regras do monorepo, padrões de arquitetura, diretrizes de frontend e backend devem ser registradas **estritamente neste arquivo raiz (`/AGENTS.md`)** e em `docs/como-usar.md`.
+
+---
+
+## 2. Topologia Monorepo & Workspaces
 
 Este repositório é um **Monorepo** orquestrado por **pnpm workspaces** e **Turborepo**:
 - `apps/api`: Backend (NestJS + Fastify + Prisma + Redis).
-- `apps/web`: Frontend (Next.js App Router + Shadcn UI + BFF Proxy).
-- `packages/contracts`: Single Source of Truth (`@shared/contracts` - Zod schemas, tipos e metadados).
+- `apps/web`: Frontend (Next.js 15 App Router + Shadcn UI + BFF Proxy + TanStack Query + Redux Toolkit).
+- `packages/contracts`: Single Source of Truth (`@shared/contracts` - Zod schemas, tipos e metadados compilados com tsup).
 
 ### Regras de Execução com Filtro de Pacote (pnpm):
 - **NUNCA** execute scripts genéricos na raiz se eles pertencerem a um app específico. Utilize sempre o filtro de pacote:
@@ -28,49 +34,44 @@ Este repositório é um **Monorepo** orquestrado por **pnpm workspaces** e **Tur
 
 ---
 
-## 2. Regra de Isolamento de Contexto (Otimização de Prompt)
-Para evitar o consumo excessivo da janela de contexto e alucinações, siga o fluxo de localização via documentação:
-- **NÃO** faça scan aleatório por toda a base de código do projeto (`apps/**/src/**/*`).
-- Consulte primeiramente o arquivo `docs/index.md` para mapear onde residem as regras de negócio, os contratos e os módulos.
-- Carregue para o seu contexto apenas os arquivos do módulo específico que você precisa alterar e as especificações centrais da pasta `.spec/` se houver dúvida de arquitetura.
+## 3. Regra de Isolamento de Contexto & Governança de Documentação
+Para economizar a janela de contexto e evitar alucinações:
+- **NÃO** faça varredura indiscriminada por toda a base de código do projeto (`apps/**/src/**/*`).
+- Consulte primeiramente o arquivo [`docs/index.md`](file:///home/links/dev/admin/base/docs/index.md) e o manual [`docs/como-usar.md`](file:///home/links/dev/admin/base/docs/como-usar.md).
+- Carregue para o contexto apenas os arquivos do módulo ou recurso transversal específico que você precisa alterar e as especificações centrais da pasta `.spec/`.
 
 ---
 
-## 3. Padrões Arquiteturais e de Código
-- Siga 100% o que está definido nos arquivos da pasta `.spec/`. Nenhuma configuração estabelecida lá (como FastifyAdapter, Vitest, Pino, RFC 7807, Monorepo topology) pode ser substituída ou removida sem autorização explícita do usuário.
-- Se for criar um novo módulo no backend, replique a estrutura exata exigida pelo projeto NestJS: `controllers`, `dto`, `use-cases` e `repositories`.
+## 4. Padrões de Frontend (`apps/web`)
+
+1. **Roteamento Dedicado no App Router:**
+   - Listagem: `/admin/[entity]/page.tsx`
+   - Criação: `/admin/[entity]/new/page.tsx`
+   - Visualização: `/admin/[entity]/[id]/page.tsx`
+   - Edição: `/admin/[entity]/[id]/edit/page.tsx`
+2. **Camada de Serviços Obrigatória:**
+   - 0% `fetch()` direto em componentes UI. Todas as chamadas usam `src/services/` (`bffClient`, `AuthService`, `AdminService`).
+3. **Motor Polimórfico de Metadados (`FieldRenderer`):**
+   - Responde dinamicamente aos modos `list`, `view`, `create`, `edit`.
+   - `InativoCheckboxField`: Badges de status em tabela/visualização e checkbox na edição.
+   - `RelationNtoNField`: Badges relacionais e multi-select com cache global de 10 min via TanStack Query.
+4. **Política de Senhas & Anti-Autofill:**
+   - Todos os inputs de senha possuem `autoComplete="new-password"`.
+   - Checklist interativo ("colinha") validando 5 critérios (comprimento, maiúscula, minúscula, número e caractere especial).
+   - Em modo `edit`, campos de senha em branco são omitidos do payload (`PATCH`) para não sobrescrever a senha existente.
+5. **Componentes de Ação:**
+   - Botões de ação compactos (`Button` com `size="icon"` e `variant="ghost"`) envolvidos por `<Tooltip>` do Shadcn UI e confirmação de exclusão via `<AlertDialog>`.
 
 ---
 
-## 4. Regras de Execução de Comandos (Ambiente e Docker)
-Este projeto é containerizado (Node.js 24/26 Alpine, MySQL 8.0 e Redis 7/8).
-
-### A. Execução Preferencial (Docker Compose)
-* **Desenvolvimento (padrão):**
-  * Subir serviços: `docker compose up -d`
-  * Rodar migrations: `docker compose exec api npx prisma migrate dev`
-  * Rodar testes: `docker compose exec api npm run test`
-* **Produção:**
-  * Subir serviços em produção: `docker compose -f docker-compose.prod.yml up -d --build`
-
-### B. Execução Alternativa (Ambiente Local)
-- Utilize o `pnpm` (Corepack habilitado).
-- Nunca instale pacotes globalmente sem permissão expressa.
+## 5. Padrões de Backend (`apps/api`)
+- Siga estritamente as especificações da pasta `.spec/` (FastifyAdapter, Prisma, Redis, RFC 7807, envelopes padronizados).
+- Ao criar um novo módulo no backend (`apps/api/src/modules/[novo-modulo]/`), crie a estrutura padrão: `controllers`, `dto`, `use-cases` e `repositories`.
+- Nunca altere o banco diretamente via SQL; utilize sempre migrations do Prisma em `apps/api/prisma/schema/`.
 
 ---
 
-## 5. Gestão de Banco de Dados e Prisma
-- **Nunca altere o banco de dados diretamente via SQL.** 
-- Todas as alterações de estrutura de tabelas devem ser feitas modificando os arquivos `.prisma` dentro da pasta `apps/api/prisma/schema/`.
-- Após alterar o schema, gere a migration executando: `pnpm --filter @apps/api exec prisma migrate dev --name <nome-da-migracao>`.
-
----
-
-## 6. Regra de Ouro para Documentação Viva (Automanutenção)
-
-A pasta `docs/` deve refletir fielmente o estado atual do código:
-1. **Módulo Existente (Manutenção/Melhoria):**
-   - Antes de alterar um módulo, leia o arquivo correspondente em `docs/modules/[modulo].md`.
-   - Se a sua alteração modificar rotas, regras de negócio, DTOs ou comportamentos, atualize o arquivo correspondente ao finalizar.
-2. **Novo Módulo (Criação):**
-   - Ao criar um novo módulo (`apps/api/src/modules/[novo-modulo]/`), crie o arquivo `docs/modules/[novo-modulo].md` e registre o link em `docs/modules/index.md`.
+## 6. Regras de Execução de Ambiente e Docker
+- **Desenvolvimento:** `docker compose up -d` (Hot-reload, MySQL 8.0, Redis 7/8, phpMyAdmin em `http://localhost:8080`).
+- **Produção:** `docker compose -f docker-compose.prod.yml up -d --build`.
+- **Node:** Node.js 24/26 Alpine com pnpm (Corepack).

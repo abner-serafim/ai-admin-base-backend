@@ -19,9 +19,18 @@ export function DynamicForm({
   onCancel,
   isLoading,
 }: DynamicFormProps) {
-  const [formData, setFormData] = useState<Record<string, any>>(initialData);
   const isEdit = initialData && Object.keys(initialData).length > 0;
   const mode = isEdit ? 'edit' : 'create';
+
+  // In edit mode, start password fields as empty string
+  const sanitizedInitialData = { ...initialData };
+  meta.fields.forEach((f) => {
+    if (f.uiComponent === 'password') {
+      sanitizedInitialData[f.name] = '';
+    }
+  });
+
+  const [formData, setFormData] = useState<Record<string, any>>(sanitizedInitialData);
 
   const handleChange = (name: string, value: any) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -29,7 +38,21 @@ export function DynamicForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
+
+    const payload = { ...formData };
+
+    // In edit mode: omit password field completely if left empty
+    if (isEdit) {
+      meta.fields.forEach((f) => {
+        if (f.uiComponent === 'password') {
+          if (!payload[f.name] || payload[f.name].trim() === '') {
+            delete payload[f.name];
+          }
+        }
+      });
+    }
+
+    onSubmit(payload);
   };
 
   // Filter fields visible in this mode
@@ -56,7 +79,14 @@ export function DynamicForm({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {formFields.map((field) => (
-          <div key={field.name} className={field.type === 'array' ? 'md:col-span-2' : ''}>
+          <div
+            key={field.name}
+            className={
+              field.type === 'array' || field.uiComponent === 'password'
+                ? 'md:col-span-2'
+                : ''
+            }
+          >
             <FieldRenderer
               field={field}
               value={formData[field.name]}
